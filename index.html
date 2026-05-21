@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ignacio de Gimena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0d0214; 
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Fondo de letras "LOVE" salteadas */
+        .bg-letters {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .bg-word {
+            position: absolute;
+            color: rgba(255, 105, 180, 0.08); 
+            font-family: 'Caveat', cursive;
+            font-size: 2.5rem;
+            font-weight: bold;
+            animation: floatLetters 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatLetters {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        /* 🎵 LETRA DE LA CANCIÓN (Arriba) */
+        .lyrics-container {
+            position: absolute;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 600px;
+            z-index: 20;
+            overflow: hidden;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .lyrics-text {
+            display: inline-block;
+            font-family: 'Caveat', cursive;
+            font-size: 2.2rem;
+            color: #ffb3d1;
+            text-shadow: 0 0 8px rgba(255, 64, 147, 0.6);
+            padding-left: 100%;
+            animation: marquee 25s linear infinite; /* Ajustá los segundos para cambiar la velocidad del texto */
+        }
+
+        @keyframes marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* 👾 CONTENEDORES PARA TU REPRODUCCIÓN DE GIFS (Costados) */
+        .gif-container {
+            position: absolute;
+            width: 120px; /* Tamaño ideal para que en celular no tape el centro */
+            height: 120px;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            pointer-events: none; /* Permite que sigas tocando la pantalla detrás del gif */
+        }
+
+        .gif-left {
+            left: 8%;
+            top: 45%;
+            transform: translateY(-50%);
+        }
+
+        .gif-right {
+            right: 8%;
+            top: 45%;
+            transform: translateY(-50%);
+        }
+
+        .gif-container img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            /* Filtro opcional por si querés que brillen un poquito en la oscuridad */
+            filter: drop-shadow(0 0 8px rgba(255, 123, 176, 0.3)); 
+        }
+
+        /* Contenedor Principal (Corazón) */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 330px;
+            height: 330px;
+        }
+
+        .heart-svg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            filter: drop-shadow(0 0 10px #ff2a85) drop-shadow(0 0 25px #ff7bb0);
+            pointer-events: none;
+        }
+
+        .heart-path {
+            stroke: #ff4093;
+            stroke-width: 5;
+            stroke-linecap: round;
+            fill: none;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        .draw-now {
+            animation: drawHeart 4s ease-in-out forwards;
+        }
+
+        @keyframes drawHeart {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Texto dentro del corazón */
+        .text-container {
+            position: absolute;
+            text-align: center;
+            z-index: 15;
+            width: 75%; 
+            opacity: 0;
+            transform: scale(0.8);
+            pointer-events: none;
+        }
+
+        .text-active {
+            animation: fadeInText 2s ease-out 2.5s forwards; 
+        }
+
+        .text-main {
+            font-family: 'Caveat', cursive;
+            font-size: 2.8rem;
+            color: #fff;
+            text-shadow: 0 0 10px #ff4093, 0 0 20px #ff2a85;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .text-sub {
+            font-size: 1.2rem;
+            color: #ffb3d1;
+            text-shadow: 0 0 5px rgba(255, 64, 147, 0.5);
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeInText {
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Pantalla de bienvenida interactiva */
+        .audio-prompt {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 2, 20, 0.98);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ff7bb0;
+            cursor: pointer;
+            transition: opacity 0.5s ease;
+        }
+
+        .audio-prompt h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-family: 'Caveat', cursive;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .audio-prompt p {
+            background: #ff4093;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 0 15px #ff4093;
+        }
+
+        /* Flores y Brillos Flotantes continuos */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(105vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-5vh) translateX(50px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Chispas de Fuegos Artificiales */
+        .spark {
+            position: absolute;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 1.2rem;
+            animation: explode 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.4) rotate(var(--rot)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="audio-prompt" id="audioPrompt">
+        <h2>Un mensaje especial te espera...</h2>
+        <p>💖 Toca aquí para entrar 💖</p>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+        Tu navegador no soporta audio.
+    </audio>
+
+    <div class="lyrics-container" id="lyricsContainer">
+        <div class="lyrics-text">
+            Si hay algo que me gusta de ti... ✨ Es tu forma de amarme... 🌸 Quedémonos juntos para siempre... 💕
+        </div>
+    </div>
+
+    <div class="gif-container gif-left" id="gifLeftContainer">
+        <img src="https://th.bing.com/th/id/R.a34ae8c04352578b79efb4d83429a62f?rik=UsEDhDBEwEoNYg&riu=http%3a%2f%2f31.media.tumblr.com%2fd92c8936c0a953cf708b037d01821979%2ftumblr_mhyhixJvt31s16jdho1_400.gif&ehk=kxk2xfnkybFfqN%2feS9nuSMxdFgAPq%2b%2fsTpJhkNf98xs%3d&risl=&pid=ImgRaw&r=0" alt="Aesthetic GIF Left">
+    </div>
+
+    <div class="gif-container gif-right" id="gifRightContainer">
+        <img src="https://img1.picmix.com/output/stamp/thumb/8/2/1/8/2338128_a739f.gif" alt="Aesthetic GIF Right">
+    </div>
+
+    <div class="bg-letters" id="bgLetters"></div>
+
+    <div class="container">
+        <svg class="heart-svg" viewBox="0 0 100 100">
+            <path id="heartPath" class="heart-path" d="M 50,28 
+                     C 35,5   3,10  3,38 
+                     C 3,60  30,78 50,93 
+                     C 70,78 97,60 97,38 
+                     C 97,10 65,5  50,28 Z" />
+        </svg>
+
+        <div class="text-container" id="textContainer">
+            <h1 class="text-main">Ignacio,<br>te amo</h1>
+            <p class="text-sub">de Gimena 🌸</
+        </div>
+    </div>
+
+    <script>
+        const audioPrompt = document.getElementById('audioPrompt');
+        const audio = document.getElementById('bgMusic');
+        const heartPath = document.getElementById('heartPath');
+        const textContainer = document.getElementById('textContainer');
+        const bgLetters = document.getElementById('bgLetters');
+        const lyricsContainer = document.getElementById('lyricsContainer');
+        const gifLeftContainer = document.getElementById('gifLeftContainer');
+        const gifRightContainer = document.getElementById('gifRightContainer');
+
+        let appActive = false; 
+
+        audioPrompt.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            
+            audioPrompt.style.opacity = '0';
+            setTimeout(() => {
+                audioPrompt.style.display = 'none';
+                appActive = true; 
+            }, 500);
+            
+            audio.play().catch(err => console.log("Audio listo."));
+
+            // Desatar animaciones visuales
+            heartPath.classList.add('draw-now');
+            textContainer.classList.add('text-active');
+            bgLetters.style.opacity = '1';
+            
+            // Aparecen los GIFs y la letra sutilmente
+            lyricsContainer.style.opacity = '1';
+            gifLeftContainer.style.opacity = '1';
+            gifRightContainer.style.opacity = '1';
+            
+            setInterval(createFloatingParticle, 350);
+        });
+
+        // Letras "love" distribuidas en el fondo
+        const positions = [
+            {top: '12%', left: '10%'}, {top: '18%', left: '80%'},
+            {top: '45%', left: '5%'},  {top: '38%', left: '85%'},
+            {top: '75%', left: '15%'}, {top: '82%', left: '75%'},
+            {top: '65%', left: '48%'}, {top: '22%', left: '45%'}
+        ];
+
+        positions.forEach(pos => {
+            const word = document.createElement('div');
+            word.className = 'bg-word';
+            word.innerText = 'love';
+            word.style.top = pos.top;
+            word.style.left = pos.left;
+            word.style.animationDelay = `${Math.random() * 4}s`;
+            bgLetters.appendChild(word);
+        });
+
+        // Flores de ambiente continuas
+        const itemsAmbient = ['✨', '🌸', '💮', '💖', '✨'];
+
+        function createFloatingParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.innerText = itemsAmbient[Math.floor(Math.random() * itemsAmbient.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            
+            const size = Math.random() * 1.3 + 0.7;
+            p.style.fontSize = `${size}rem`;
+            
+            const duration = Math.random() * 4 + 6; 
+            p.style.animationDuration = `${duration}s`;
+
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), duration * 1000);
+        }
+
+        // Sistema de Fuegos Artificiales al tocar (Estrellas y Chispas)
+        const itemsSparks = ['⭐', '✨', '✨', '🌟', '💫', '🌸'];
+
+        function createFirework(x, y) {
+            if (!appActive) return; 
+
+            const amount = 14; 
+            
+            for (let i = 0; i < amount; i++) {
+                const spark = document.createElement('div');
+                spark.className = 'spark';
+                spark.innerText = itemsSparks[Math.floor(Math.random() * itemsSparks.length)];
+                
+                spark.style.left = `${x}px`;
+                spark.style.top = `${y}px`;
+                
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 110 + 40; 
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                const rot = Math.random() * 360;
+
+                spark.style.setProperty('--tx', `${tx}px`);
+                spark.style.setProperty('--ty', `${ty}px`);
+                spark.style.setProperty('--rot', `${rot}deg`);
+                
+                spark.style.animationDelay = `${Math.random() * 0.1}s`;
+
+                document.body.appendChild(spark);
+                setTimeout(() => spark.remove(), 800);
+            }
+        }
+
+        window.addEventListener('mousedown', (e) => {
+            createFirework(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            createFirework(e.touches[0].clientX, e.touches[0].clientY);
+        });
+    </script>
+</body>
+</html>
